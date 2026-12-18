@@ -1,0 +1,478 @@
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Personal portfolio of a B.Tech student and aspiring software developer.">
+  <title>Yasmeen | Personal Portfolio</title>
+  <style>
+    /* ---------- Theme and base styles ---------- */
+    :root {
+      --bg: #f7f8ff;
+      --surface: #ffffff;
+      --surface-2: #eef0ff;
+      --text: #20213a;
+      --muted: #656780;
+      --primary: #536dfe;
+      --secondary: #9b5cff;
+      --border: rgba(83, 109, 254, .16);
+      --shadow: 0 18px 45px rgba(45, 48, 100, .10);
+      --gradient: linear-gradient(120deg, #536dfe, #9b5cff);
+    }
+    body.dark {
+      --bg: #111225;
+      --surface: #1b1d35;
+      --surface-2: #252744;
+      --text: #f4f3ff;
+      --muted: #b5b5cf;
+      --border: rgba(173, 157, 255, .18);
+      --shadow: 0 18px 45px rgba(0, 0, 0, .24);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 86px; }
+    body {
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.65;
+      transition: background .3s, color .3s;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .container { width: min(1120px, 90%); margin: auto; }
+    .section { padding: 92px 0; }
+    .section-heading { text-align: center; margin-bottom: 46px; }
+    .eyebrow { color: var(--primary); font-weight: 800; letter-spacing: 2px; text-transform: uppercase; font-size: .78rem; }
+    h2.section-title { font-size: clamp(2rem, 4vw, 2.7rem); line-height: 1.2; margin: 8px 0 12px; }
+    .section-subtitle { color: var(--muted); max-width: 620px; margin: auto; }
+    .gradient-text { background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      border: 0; border-radius: 999px; padding: 12px 22px; font-weight: 750;
+      cursor: pointer; transition: transform .25s, box-shadow .25s, background .25s;
+    }
+    .btn:hover { transform: translateY(-3px); box-shadow: 0 12px 25px rgba(83,109,254,.25); }
+    .btn-primary { color: white; background: var(--gradient); }
+    .btn-outline { color: var(--primary); border: 1.5px solid var(--primary); background: transparent; }
+    .btn-small { padding: 9px 15px; font-size: .88rem; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      box-shadow: var(--shadow); transition: transform .25s, border-color .25s;
+    }
+    .card:hover { transform: translateY(-6px); border-color: var(--primary); }
+    /* ---------- Navigation ---------- */
+    .navbar {
+      position: fixed; inset: 0 0 auto; z-index: 1000; background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(16px); border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { height: 76px; display: flex; align-items: center; justify-content: space-between; }
+    .logo { font-size: 1.45rem; font-weight: 900; letter-spacing: -.8px; }
+    .nav-links { display: flex; align-items: center; gap: 24px; list-style: none; }
+    .nav-links a { color: var(--muted); font-size: .92rem; font-weight: 700; transition: color .2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--primary); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .icon-btn, .menu-btn {
+      width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%;
+      border: 1px solid var(--border); color: var(--text); background: var(--surface); cursor: pointer;
+    }
+    .menu-btn { display: none; font-size: 1.2rem; }
+    /* ---------- Hero ---------- */
+    .hero { min-height: 100vh; display: flex; align-items: center; padding: 130px 0 70px; overflow: hidden; position: relative; }
+    .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; filter: blur(2px); z-index: -1; }
+    .hero::before { width: 330px; height: 330px; background: rgba(83,109,254,.10); top: 12%; right: -90px; }
+    .hero::after { width: 240px; height: 240px; background: rgba(155,92,255,.10); bottom: 4%; left: -100px; }
+    .hero-grid { display: grid; grid-template-columns: 1.2fr .8fr; align-items: center; gap: 55px; }
+    .hero h1 { font-size: clamp(2.7rem, 6vw, 4.7rem); line-height: 1.08; letter-spacing: -2px; margin: 14px 0; }
+    .hero h3 { font-size: clamp(1.1rem, 2.3vw, 1.45rem); color: var(--muted); min-height: 2.2em; }
+    .hero p { color: var(--muted); max-width: 590px; margin: 18px 0 28px; font-size: 1.05rem; }
+    .hero-buttons { display: flex; flex-wrap: wrap; gap: 13px; }
+    .profile-wrap { display: grid; place-items: center; position: relative; }
+    .profile-ring { width: min(350px, 75vw); aspect-ratio: 1; border-radius: 50%; padding: 12px; background: var(--gradient); box-shadow: 0 25px 70px rgba(83,109,254,.25); animation: float 5s ease-in-out infinite; }
+    .profile-placeholder {
+      width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; text-align: center;
+      background: var(--surface-2); color: var(--primary); border: 8px solid var(--surface);
+      font-size: 5rem; font-weight: 900;
+    }
+    .profile-placeholder span { display: block; font-size: .8rem; color: var(--muted); font-weight: 600; }
+    .floating-tag { position: absolute; background: var(--surface); padding: 11px 16px; border-radius: 14px; box-shadow: var(--shadow); font-weight: 800; }
+    .tag-one { top: 12%; left: -2%; } .tag-two { bottom: 12%; right: -3%; }
+    @keyframes float { 50% { transform: translateY(-12px); } }
+    /* ---------- About and skills ---------- */
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: stretch; }
+    .about-card { padding: 30px; }
+    .about-card p { color: var(--muted); margin-top: 12px; }
+    .quick-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 24px; }
+    .fact { padding: 15px; background: var(--surface-2); border-radius: 14px; }
+    .fact strong { display: block; color: var(--primary); font-size: 1.1rem; }
+    .fact span { color: var(--muted); font-size: .88rem; }
+    .skills-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 17px; }
+    .skill-card { padding: 22px; }
+    .skill-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 800; margin-bottom: 13px; }
+    .skill-top span:last-child { color: var(--primary); }
+    .skill-track { height: 9px; border-radius: 20px; background: var(--surface-2); overflow: hidden; }
+    .skill-fill { width: 0; height: 100%; border-radius: inherit; background: var(--gradient); transition: width 1.2s ease; }
+    /* ---------- Education ---------- */
+    .timeline { max-width: 780px; margin: auto; position: relative; }
+    .timeline::before { content: ""; position: absolute; left: 17px; top: 8px; bottom: 8px; width: 2px; background: var(--border); }
+    .timeline-item { position: relative; padding: 0 0 28px 58px; }
+    .timeline-dot { position: absolute; left: 8px; top: 7px; width: 20px; height: 20px; border-radius: 50%; background: var(--gradient); border: 4px solid var(--bg); box-shadow: 0 0 0 2px var(--primary); }
+    .timeline-card { padding: 23px 25px; }
+    .timeline-card p { color: var(--muted); margin-top: 7px; }
+    .timeline-date { color: var(--primary); font-size: .85rem; font-weight: 800; }
+    /* ---------- Projects and certificates ---------- */
+    .projects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .project-card { padding: 25px; display: flex; flex-direction: column; min-height: 315px; }
+    .project-icon { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 15px; background: var(--surface-2); font-size: 1.55rem; margin-bottom: 18px; }
+    .project-card p { color: var(--muted); margin: 10px 0 15px; flex: 1; }
+    .tech-list { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
+    .tech-list span { font-size: .75rem; color: var(--primary); background: var(--surface-2); padding: 5px 9px; border-radius: 30px; font-weight: 750; }
+    .project-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .certificate-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .certificate-card { overflow: hidden; }
+    .certificate-image { height: 165px; display: grid; place-items: center; background: linear-gradient(135deg, rgba(83,109,254,.16), rgba(155,92,255,.22)); color: var(--primary); font-size: 2.5rem; }
+    .certificate-info { padding: 20px; }
+    .certificate-info p { color: var(--muted); font-size: .9rem; }
+    /* ---------- Contact and footer ---------- */
+    .contact-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 25px; }
+    .contact-info, .contact-form { padding: 28px; }
+    .contact-info p { color: var(--muted); margin: 10px 0 20px; }
+    .contact-link { display: block; color: var(--primary); font-weight: 750; margin: 12px 0; overflow-wrap: anywhere; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field { margin-bottom: 14px; }
+    .field.full { grid-column: 1 / -1; }
+    label { display: block; font-size: .88rem; font-weight: 750; margin-bottom: 6px; }
+    input, textarea { width: 100%; padding: 13px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); outline: none; }
+    input:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(83,109,254,.10); }
+    textarea { min-height: 130px; resize: vertical; }
+    .form-message { margin-top: 12px; color: var(--primary); font-weight: 700; min-height: 1.5em; }
+    footer { padding: 28px 0; border-top: 1px solid var(--border); }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    .footer-inner p { color: var(--muted); font-size: .9rem; }
+    .socials { display: flex; gap: 15px; color: var(--primary); font-weight: 750; }
+    .back-top { position: fixed; right: 22px; bottom: 22px; width: 46px; height: 46px; border: 0; border-radius: 50%; color: white; background: var(--gradient); cursor: pointer; box-shadow: var(--shadow); opacity: 0; pointer-events: none; transform: translateY(12px); transition: .25s; z-index: 900; }
+    .back-top.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    /* ---------- Reveal animation and responsive layout ---------- */
+    .reveal { opacity: 0; transform: translateY(25px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    @media (max-width: 900px) {
+      .nav-links { gap: 14px; }
+      .nav-links a { font-size: .84rem; }
+      .skills-grid { grid-template-columns: repeat(2, 1fr); }
+      .projects-grid, .certificate-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 700px) {
+      .section { padding: 72px 0; }
+      .menu-btn { display: grid; }
+      .nav-links {
+        display: none; position: absolute; top: 76px; left: 5%; width: 90%; padding: 18px;
+        background: var(--surface); border: 1px solid var(--border); border-radius: 17px;
+        box-shadow: var(--shadow); flex-direction: column; align-items: stretch; gap: 5px;
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { display: block; padding: 10px; font-size: .95rem; }
+      .hero { min-height: auto; padding-top: 135px; }
+      .hero-grid, .about-grid, .contact-grid { grid-template-columns: 1fr; }
+      .hero-grid { gap: 48px; }
+      .profile-wrap { order: -1; }
+      .profile-ring { width: min(270px, 70vw); }
+      .floating-tag { font-size: .8rem; }
+      .projects-grid, .certificate-grid { grid-template-columns: 1fr; }
+      .hero h1 { letter-spacing: -1px; }
+    }
+    @media (max-width: 450px) {
+      .skills-grid, .form-grid { grid-template-columns: 1fr; }
+      .quick-facts { grid-template-columns: 1fr 1fr; }
+      .hero-buttons .btn { width: 100%; }
+      .footer-inner { justify-content: center; text-align: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation bar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="logo gradient-text" href="#home">Yasmeen.</a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home" class="active">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#education">Education</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#certificates">Certificates</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" aria-label="Toggle dark or light mode" title="Toggle theme">☾</button>
+        <button class="menu-btn" id="menuBtn" aria-label="Open navigation menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Home / hero -->
+    <section class="hero" id="home">
+      <div class="container hero-grid">
+        <div class="reveal">
+          <span class="eyebrow">Hello, welcome to my portfolio</span>
+          <h1>Hi, I'm <span class="gradient-text">Yasmeen</span></h1>
+          <h3><span id="typedTitle"></span><span aria-hidden="true">|</span></h3>
+          <p>I'm a B.Tech student who enjoys learning how technology works and building useful digital experiences. Explore my skills, projects, and learning journey.</p>
+          <div class="hero-buttons">
+            <a class="btn btn-primary" href="#projects">View My Projects ↗</a>
+            <a class="btn btn-outline" href="#contact">Contact Me</a>
+            <!-- Replace resume.pdf with your own resume file in the same folder. -->
+            <a class="btn btn-outline" href="resume.pdf" download>Download Resume ↓</a>
+          </div>
+        </div>
+        <div class="profile-wrap reveal">
+          <div class="profile-ring">
+            <!-- Replace this placeholder with: <img src="profile.jpg" alt="Yasmeen" class="profile-photo"> -->
+            <div class="profile-placeholder">Y<span>ADD YOUR PROFILE PHOTO</span></div>
+          </div>
+          <div class="floating-tag tag-one">💻 Learner</div>
+          <div class="floating-tag tag-two">✨ Aspiring Developer</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section class="section" id="about">
+      <div class="container">
+        <div class="section-heading reveal"><span class="eyebrow">Get to know me</span><h2 class="section-title">About <span class="gradient-text">Me</span></h2><p class="section-subtitle">A little introduction about my education, interests, and goals.</p></div>
+        <div class="about-grid">
+          <article class="card about-card reveal">
+            <h3>Who am I?</h3>
+            <p>I'm Yasmeen, a second-year B.Tech student interested in software development and technology. I enjoy exploring new tools, understanding programming concepts, and turning ideas into practical projects.</p>
+            <p>My goal is to strengthen my technical skills, work on meaningful projects, and grow into a confident software developer.</p>
+          </article>
+          <article class="card about-card reveal">
+            <h3>My journey so far</h3>
+            <p>I'm building my foundation in web development, programming, databases, and problem solving. Every project gives me an opportunity to learn something new and improve step by step.</p>
+            <div class="quick-facts">
+              <div class="fact"><strong>B.Tech</strong><span>Undergraduate</span></div>
+              <div class="fact"><strong>2nd Year</strong><span>Current study year</span></div>
+              <div class="fact"><strong>Technology</strong><span>Area of interest</span></div>
+              <div class="fact"><strong>Learning</strong><span>Always improving</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skills: edit the percentage values to match your actual skill level -->
+    <section class="section" id="skills">
+      <div class="container">
+        <div class="section-heading reveal"><span class="eyebrow">What I'm learning</span><h2 class="section-title">My <span class="gradient-text">Skills</span></h2><p class="section-subtitle">A snapshot of the tools and skills I'm developing. Progress values are editable examples.</p></div>
+        <div class="skills-grid">
+          <div class="card skill-card reveal"><div class="skill-top"><span>HTML</span><span>75%</span></div><div class="skill-track"><div class="skill-fill" data-level="75"></div></div></div>
+          <div class="card skill-card reveal"><div class="skill-top"><span>CSS</span><span>65%</span></div><div class="skill-track"><div class="skill-fill" data-level="65"></div></div></div>
+          <div class="card skill-card reveal"><div class="skill-top"><span>JavaScript</span><span>45%</span></div><div class="skill-track"><div class="skill-fill" data-level="45"></div></div></div>
+          <div class="card skill-card reveal"><div class="skill-top"><span>Python</span><span>50%</span></div><div class="skill-track"><div class="skill-fill" data-level="50"></div></div></div>
+          <div class="card skill-card reveal"><div class="skill-top"><span>Java</span><span>40%</span></div><div class="skill-track"><div class="skill-fill" data-level="40"></div></div></div>
+          <div class="card skill-card reveal"><div class="skill-top"><span>SQL</span><span>55%</span></div><div class="skill-track"><div class="skill-fill" data-level="55"></div></div></div>
+          <div class="card skill-card reveal"><div class="skill-top"><span>Basic Excel</span><span>60%</span></div><div class="skill-track"><div class="skill-fill" data-level="60"></div></div></div>
+          <div class="card skill-card reveal"><div class="skill-top"><span>Problem Solving</span><span>50%</span></div><div class="skill-track"><div class="skill-fill" data-level="50"></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Education -->
+    <section class="section" id="education">
+      <div class="container">
+        <div class="section-heading reveal"><span class="eyebrow">My academic background</span><h2 class="section-title">My <span class="gradient-text">Education</span></h2></div>
+        <div class="timeline">
+          <div class="timeline-item reveal"><span class="timeline-dot"></span><article class="card timeline-card">
+            <span class="timeline-date">2025 – Present (edit dates if needed)</span><h3>Bachelor of Technology (B.Tech)</h3>
+            <p><strong>College:</strong> Add your college name</p><p><strong>Branch:</strong> Add your branch / specialization</p><p><strong>Academic year:</strong> 2nd Year</p>
+          </article></div>
+          <div class="timeline-item reveal"><span class="timeline-dot"></span><article class="card timeline-card">
+            <span class="timeline-date">Previous education</span><h3>Intermediate / 12th Standard</h3>
+            <p>Add your college name, stream, and year of completion.</p>
+          </article></div>
+          <div class="timeline-item reveal"><span class="timeline-dot"></span><article class="card timeline-card">
+            <span class="timeline-date">Previous education</span><h3>SSC / 10th Standard</h3>
+            <p>Add your school name and year of completion.</p>
+          </article></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section class="section" id="projects">
+      <div class="container">
+        <div class="section-heading reveal"><span class="eyebrow">What I've been building</span><h2 class="section-title">My <span class="gradient-text">Projects</span></h2><p class="section-subtitle">A few projects from my learning journey. Connect your own repository and demo links below.</p></div>
+        <div class="projects-grid">
+          <article class="card project-card reveal"><div class="project-icon">🎬</div><h3>Movie Recommendation System</h3><p>A project that helps users explore movies and discover recommendations through a simple interface.</p><div class="tech-list"><span>Python</span><span>HTML</span><span>CSS</span><span>Database</span></div><div class="project-actions"><a class="btn btn-primary btn-small" href="https://github.com/" target="_blank" rel="noopener">GitHub ↗</a><a class="btn btn-outline btn-small" href="#contact">Live Demo</a></div></article>
+          <article class="card project-card reveal"><div class="project-icon">🍽️</div><h3>Restaurant Management System</h3><p>A web application concept for managing menu items, customers, orders, and billing.</p><div class="tech-list"><span>Python</span><span>Flask</span><span>MySQL</span><span>HTML/CSS</span></div><div class="project-actions"><a class="btn btn-primary btn-small" href="https://github.com/" target="_blank" rel="noopener">GitHub ↗</a><a class="btn btn-outline btn-small" href="#contact">Live Demo</a></div></article>
+          <article class="card project-card reveal"><div class="project-icon">🩺</div><h3>MY-SMR – Personal Health Copilot</h3><p>A student project concept for reading health documents and presenting useful information in simple language.</p><div class="tech-list"><span>Python</span><span>Flask</span><span>OCR</span><span>HTML/CSS</span></div><div class="project-actions"><a class="btn btn-primary btn-small" href="https://github.com/" target="_blank" rel="noopener">GitHub ↗</a><a class="btn btn-outline btn-small" href="#contact">Live Demo</a></div></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Certificates -->
+    <section class="section" id="certificates">
+      <div class="container">
+        <div class="section-heading reveal"><span class="eyebrow">Learning milestones</span><h2 class="section-title">My <span class="gradient-text">Certificates</span></h2><p class="section-subtitle">Replace these placeholders with images and details of certificates you have earned.</p></div>
+        <div class="certificate-grid">
+          <article class="card certificate-card reveal"><div class="certificate-image">🏅</div><div class="certificate-info"><h3>Certificate Title One</h3><p>Issuing organization · Year</p></div></article>
+          <article class="card certificate-card reveal"><div class="certificate-image">📜</div><div class="certificate-info"><h3>Certificate Title Two</h3><p>Issuing organization · Year</p></div></article>
+          <article class="card certificate-card reveal"><div class="certificate-image">🎓</div><div class="certificate-info"><h3>Certificate Title Three</h3><p>Issuing organization · Year</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="section" id="contact">
+      <div class="container">
+        <div class="section-heading reveal"><span class="eyebrow">Let's connect</span><h2 class="section-title">Contact <span class="gradient-text">Me</span></h2><p class="section-subtitle">Have a question, opportunity, or project idea? Send me a message.</p></div>
+        <div class="contact-grid">
+          <aside class="card contact-info reveal"><h3>Get in touch</h3><p>I'm open to learning opportunities, collaborations, and connecting with fellow developers.</p>
+            <a class="contact-link" href="mailto:your.email@example.com">✉ your.email@example.com</a>
+            <a class="contact-link" href="https://github.com/syyedyasmeen05" target="_blank" rel="noopener">⌘ GitHub Profile</a>
+            <a class="contact-link" href="https://www.linkedin.com/" target="_blank" rel="noopener">↗ LinkedIn Profile</a>
+          </aside>
+          <form class="card contact-form reveal" id="contactForm" novalidate>
+            <div class="form-grid">
+              <div class="field"><label for="name">Name</label><input id="name" name="name" type="text" placeholder="Your name" required></div>
+              <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" placeholder="you@example.com" required></div>
+              <div class="field full"><label for="subject">Subject</label><input id="subject" name="subject" type="text" placeholder="What is this about?" required></div>
+              <div class="field full"><label for="message">Message</label><textarea id="message" name="message" placeholder="Write your message..." required></textarea></div>
+            </div>
+            <button class="btn btn-primary" type="submit">Send Message ↗</button>
+            <p class="form-message" id="formMessage" role="status"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <a class="logo gradient-text" href="#home">Yasmeen.</a>
+      <p>© <span id="year"></span> Yasmeen. Made with curiosity and code.</p>
+      <div class="socials"><a href="https://github.com/syyedyasmeen05" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a></div>
+      <a class="btn btn-outline btn-small" href="#home">Back to Top ↑</a>
+    </div>
+  </footer>
+  <button class="back-top" id="backTop" aria-label="Back to top">↑</button>
+
+  <script>
+    // ---------- Mobile navigation ----------
+    const menuBtn = document.getElementById("menuBtn");
+    const navLinks = document.getElementById("navLinks");
+    menuBtn.addEventListener("click", () => {
+      const isOpen = navLinks.classList.toggle("open");
+      menuBtn.setAttribute("aria-expanded", String(isOpen));
+      menuBtn.textContent = isOpen ? "✕" : "☰";
+    });
+    document.querySelectorAll(".nav-links a").forEach(link => {
+      link.addEventListener("click", () => {
+        navLinks.classList.remove("open");
+        menuBtn.setAttribute("aria-expanded", "false");
+        menuBtn.textContent = "☰";
+      });
+    });
+
+    // ---------- Dark / light theme toggle ----------
+    const themeToggle = document.getElementById("themeToggle");
+    themeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      themeToggle.textContent = document.body.classList.contains("dark") ? "☀" : "☾";
+    });
+
+    // ---------- Typing animation ----------
+    const titleElement = document.getElementById("typedTitle");
+    const titles = ["B.Tech Student", "Aspiring Software Developer", "Technology Enthusiast"];
+    let titleIndex = 0, charIndex = 0, deleting = false;
+    function typeTitle() {
+      const current = titles[titleIndex];
+      titleElement.textContent = current.substring(0, charIndex);
+      if (!deleting && charIndex < current.length) {
+        charIndex++;
+        setTimeout(typeTitle, 85);
+      } else if (deleting && charIndex > 0) {
+        charIndex--;
+        setTimeout(typeTitle, 42);
+      } else {
+        deleting = !deleting;
+        if (!deleting) titleIndex = (titleIndex + 1) % titles.length;
+        setTimeout(typeTitle, 850);
+      }
+    }
+    typeTitle();
+
+    // ---------- Reveal sections and animate skill bars ----------
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          entry.target.querySelectorAll?.(".skill-fill").forEach(bar => bar.style.width = bar.dataset.level + "%");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.14 });
+    document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
+    // Observe skill cards separately so each progress bar animates when visible.
+    const skillObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const bar = entry.target.querySelector(".skill-fill");
+          if (bar) bar.style.width = bar.dataset.level + "%";
+          skillObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.4 });
+    document.querySelectorAll(".skill-card").forEach(card => skillObserver.observe(card));
+
+    // ---------- Active navigation link, back-to-top button ----------
+    const sections = document.querySelectorAll("main section[id]");
+    const navAnchors = document.querySelectorAll(".nav-links a");
+    const backTop = document.getElementById("backTop");
+    window.addEventListener("scroll", () => {
+      backTop.classList.toggle("show", window.scrollY > 450);
+      let current = "home";
+      sections.forEach(section => {
+        if (window.scrollY >= section.offsetTop - 150) current = section.id;
+      });
+      navAnchors.forEach(anchor => {
+        anchor.classList.toggle("active", anchor.getAttribute("href") === "#" + current);
+      });
+    });
+    backTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // ---------- Front-end contact form validation ----------
+    // No backend is connected: after validation, this demo opens the visitor's email app.
+    document.getElementById("contactForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const subject = document.getElementById("subject").value.trim();
+      const message = document.getElementById("message").value.trim();
+      const status = document.getElementById("formMessage");
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!name || !email || !subject || !message) {
+        status.textContent = "Please complete all fields.";
+        return;
+      }
+      if (!emailPattern.test(email)) {
+        status.textContent = "Please enter a valid email address.";
+        return;
+      }
+      status.textContent = "Opening your email app…";
+      const recipient = "your.email@example.com"; // Replace with your real email address.
+      const mailto = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent("From: " + name + " (" + email + ")\n\n" + message)}`;
+      window.location.href = mailto;
+    });
+  </script>
+</body>
+</html>
+'''
+
+path = Path("/mnt/data/index.html")
+path.write_text(html, encoding="utf-8")
+print(f"Created {path} ({path.stat().st_size:,} bytes)")
